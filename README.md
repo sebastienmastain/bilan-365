@@ -49,7 +49,7 @@ Sans fenêtre : `Bilan-365.ps1 -Compte admin@entreprise.fr`
 
 `Directory.Read.All`, `AuditLog.Read.All`, `Policy.Read.All`, `Policy.Read.DeviceConfiguration`, `DeviceManagementManagedDevices.Read.All`, `DeviceManagementConfiguration.Read.All`, `DeviceLocalCredential.ReadBasic.All` (sait seulement si un mot de passe LAPS existe, ne le lit pas), `Reports.Read.All` (stockage utilisé), `RoleManagement.Read.Directory` (rôles permanents ou éligibles).
 
-Prérequis : Windows 10 ou 11, PowerShell 5.1, un compte administrateur du tenant. Le module `Microsoft.Graph.Authentication` s'installe tout seul pour votre utilisateur s'il manque. Certains contrôles (dernière connexion, double authentification, SMTP AUTH) demandent une licence Entra ID P1, incluse dans Microsoft 365 Business Premium ; PIM demande Entra ID P2.
+Prérequis : Windows 10 ou 11, PowerShell 5.1, un compte administrateur du tenant. S'il manque, le module `Microsoft.Graph.Authentication` vous est proposé à l'installation pour votre utilisateur (question O/N : rien n'est installé sans votre accord). Certains contrôles (dernière connexion, double authentification, SMTP AUTH) demandent une licence Entra ID P1, incluse dans Microsoft 365 Business Premium ; PIM demande Entra ID P2.
 
 ## Aller plus loin
 
@@ -61,6 +61,11 @@ Un bilan de PC Windows, gratuit lui aussi : **[Bilan express](https://github.com
 
 ## Nouveautés
 
+- **1.4.5** : double authentification et mot de passe oublié. Microsoft ne recalcule son rapport des méthodes enregistrées qu'environ une fois par jour : les comptes créés depuis n'y sont pas encore. Le bilan affiche maintenant la date de ce rapport, nomme les comptes actifs qui n'y figurent pas (« non vérifiés ») et ne met plus « OK » tant qu'il en reste.
+- **1.4.4** : protection des connexions : avec deux règles d'accès conditionnel ou plus, le bilan pouvait annoncer à tort « double authentification imposée à tous ». Chaque règle est maintenant lue à part : une règle en mode rapport, réservée aux administrateurs ou limitée (lieux, plateformes, applications, comptes ou groupes exclus) ne compte plus pour tous, et ses réserves sont affichées.
+- **1.4.3** : une règle d'accès conditionnel ne compte que si elle impose vraiment la double authentification ; cible et comptes exclus affichés, règles en mode rapport signalées. Merci à misterPentakill (r/Sysadmin_Fr).
+- **1.4.2** : mention de droits en bas du rapport, numéro de version du pied corrigé.
+- **1.4.1** : sécurité : le module Microsoft n'est plus installé sans votre accord (question O/N).
 - **1.4.0** : deux contrôles en plus. Les groupes sans propriétaire actif (aucun propriétaire, ou seulement des comptes désactivés) : ceux qu'on ne retrouve jamais quand il faut changer un accès. Et les comptes actifs sous licence qui ne se sont pas connectés depuis 30 jours. Merci à Ludo1377 pour les deux idées.
 - **1.3.5** : SMTP AUTH : à côté de chaque compte, le rapport affiche l'appareil annoncé par le client d'envoi (souvent le modèle du copieur, par exemple « RICOH IM C3000 ») et s'en sert pour repérer les copieurs. Merci à Ludo1377 pour l'idée.
 - **1.3.4** : changement interne, sans effet pour l'utilisateur (le bilan peut être enchaîné avec d'autres outils Pactio sans se reconnecter).

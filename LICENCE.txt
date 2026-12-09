@@ -1,15 +1,10 @@
-﻿PACTIO – LICENCE D'UTILISATION (OUTIL GRATUIT)
-© 2026 Sébastien Mastain. Tous droits réservés. Diffusé sous la marque Pactio.
+﻿LICENCE D'UTILISATION - PACTIO (OUTIL GRATUIT)
+(c) 2026 Sebastien Mastain - Tous droits reserves. Diffuse sous la marque Pactio.
 
-Ce que vous pouvez faire :
-- utiliser cet outil gratuitement, pour vous-même et chez vos clients ;
-- l'adapter pour vos besoins ;
-- remettre à vos clients les rapports produits.
+1. Cet outil est gratuit. Vous pouvez l'utiliser librement, dans votre structure et chez vos clients.
+2. Il est interdit de le revendre, de le redistribuer ou de le publier ailleurs, en tout ou en partie, modifié ou non,
+   et de retirer les mentions de droits. Pour le partager, donnez le lien officiel de téléchargement.
+3. L'outil est fourni sans garantie. Il ne fait que lire : vérifiez toujours ses conclusions avant d'agir.
+4. Licence soumise au droit français.
 
-Ce qui est interdit :
-- le revendre, seul ou dans une offre payante ;
-- le redistribuer ailleurs que depuis ses pages officielles (GitHub sebastienmastain, PowerShell Gallery Pactio, pactiofr.gumroad.com) ;
-- retirer ou modifier les mentions de copyright.
-
-Fourni en l'état, à tester sur un périmètre restreint avant un usage général.
-Contact : contact@serenit38.fr
+Contact : Sébastien Mastain - Pactio - 06 95 99 51 88
