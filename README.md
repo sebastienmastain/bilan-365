@@ -61,6 +61,8 @@ Un bilan de PC Windows, gratuit lui aussi : **[Bilan express](https://github.com
 
 ## Nouveautés
 
+**Nouveautés 1.4.5 : correction d'un faux OK sur la protection des connexions — mettez à jour.**
+
 - **1.4.5** : double authentification et mot de passe oublié. Microsoft ne recalcule son rapport des méthodes enregistrées qu'environ une fois par jour : les comptes créés depuis n'y sont pas encore. Le bilan affiche maintenant la date de ce rapport, nomme les comptes actifs qui n'y figurent pas (« non vérifiés ») et ne met plus « OK » tant qu'il en reste.
 - **1.4.4** : protection des connexions : avec deux règles d'accès conditionnel ou plus, le bilan pouvait annoncer à tort « double authentification imposée à tous ». Chaque règle est maintenant lue à part : une règle en mode rapport, réservée aux administrateurs ou limitée (lieux, plateformes, applications, comptes ou groupes exclus) ne compte plus pour tous, et ses réserves sont affichées.
 - **1.4.3** : une règle d'accès conditionnel ne compte que si elle impose vraiment la double authentification ; cible et comptes exclus affichés, règles en mode rapport signalées. Merci à misterPentakill (r/Sysadmin_Fr).
