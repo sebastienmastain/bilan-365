@@ -61,8 +61,10 @@ Un bilan de PC Windows, gratuit lui aussi : **[Bilan express](https://github.com
 
 ## Nouveautés
 
-**Nouveautés 1.4.5 : correction d'un faux OK sur la protection des connexions — mettez à jour.**
+**Nouveautés 1.4.7 : le bilan demande « C'est bien le bon tenant ? » et explique une connexion Microsoft annulée — mettez à jour.**
 
+- **1.4.7** : après la connexion, le bilan affiche le nom du tenant connecté et demande « C'est bien le bon tenant ? » (Oui / Non). Non : déconnexion et arrêt, aucun contrôle ni rapport. Utile si vous faites le bilan de plusieurs clients.
+- **1.4.6** : connexion à Microsoft. Si elle est annulée ou prend trop de temps, la fenêtre le dit en clair : « Relancez et, si Microsoft le propose, répondez “Non, cette application uniquement” » (avant, elle pouvait se fermer sans rien dire). Si elle s'est fermée pendant la connexion, le lancement suivant le dit. La même phrase est affichée au-dessus du bouton « Lancer le bilan ».
 - **1.4.5** : double authentification et mot de passe oublié. Microsoft ne recalcule son rapport des méthodes enregistrées qu'environ une fois par jour : les comptes créés depuis n'y sont pas encore. Le bilan affiche maintenant la date de ce rapport, nomme les comptes actifs qui n'y figurent pas (« non vérifiés ») et ne met plus « OK » tant qu'il en reste.
 - **1.4.4** : protection des connexions : avec deux règles d'accès conditionnel ou plus, le bilan pouvait annoncer à tort « double authentification imposée à tous ». Chaque règle est maintenant lue à part : une règle en mode rapport, réservée aux administrateurs ou limitée (lieux, plateformes, applications, comptes ou groupes exclus) ne compte plus pour tous, et ses réserves sont affichées.
 - **1.4.3** : une règle d'accès conditionnel ne compte que si elle impose vraiment la double authentification ; cible et comptes exclus affichés, règles en mode rapport signalées. Merci à misterPentakill (r/Sysadmin_Fr).

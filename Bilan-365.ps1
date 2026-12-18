@@ -1,5 +1,5 @@
 ﻿<#PSScriptInfo
-.VERSION 1.4.5
+.VERSION 1.4.7
 .GUID 25ee63a4-b719-4f3c-a76b-7151bb4487ff
 .AUTHOR Sébastien Mastain
 .COMPANYNAME Pactio
@@ -7,8 +7,7 @@
 .TAGS Microsoft365 M365 Intune Entra Audit Security Bilan French Sysadmin MSP
 .LICENSEURI https://github.com/sebastienmastain/bilan-365/blob/main/LICENCE.txt
 .PROJECTURI https://github.com/sebastienmastain/bilan-365
-.REQUIREDMODULES Microsoft.Graph.Authentication
-.RELEASENOTES 1.4.5 - « Double authentification » et « Mot de passe oublié » : le rapport Microsoft des méthodes enregistrées n'est recalculé qu'environ une fois par jour ; les comptes actifs créés depuis n'y figurent pas et la 1.4.4 les oubliait sans le dire (nombre d'utilisateurs trop bas, et « OK » possible alors que ces comptes n'ont rien enregistré). La date du rapport Microsoft est maintenant affichée, les comptes actifs absents du rapport sont comptés, nommés et notés « non vérifiés », et le contrôle ne peut plus être « OK » tant qu'il en reste.
+.RELEASENOTES 1.4.7 - après la connexion, le bilan demande « C'est bien le bon tenant ? » avec le nom de l'organisation lue (Oui / Non) ; Non = déconnexion et arrêt, aucun contrôle ni rapport (un prestataire qui lancerait le bilan sur le mauvais client le voit avant le rapport). 1.4.6 - connexion Microsoft annulée ou trop longue : message clair (« Relancez et, si Microsoft le propose, répondez “Non, cette application uniquement” ») au lieu d'une fenêtre qui se ferme ; si elle s'est fermée pendant la connexion, le lancement suivant le dit. Phrase affichée au-dessus du bouton. 1.4.5 - « Double authentification » et « Mot de passe oublié » : le rapport Microsoft des méthodes enregistrées n'est recalculé qu'environ une fois par jour ; les comptes actifs créés depuis n'y figurent pas et la 1.4.4 les oubliait sans le dire (nombre d'utilisateurs trop bas, et « OK » possible alors que ces comptes n'ont rien enregistré). La date du rapport Microsoft est maintenant affichée, les comptes actifs absents du rapport sont comptés, nommés et notés « non vérifiés », et le contrôle ne peut plus être « OK » tant qu'il en reste.
 1.4.4 - correction « Protection des connexions » : avec 2 règles d'accès conditionnel ou plus, la 1.4.3 mélangeait les règles et pouvait annoncer à tort « double authentification imposée à tous » ; une règle en mode rapport ou réservée aux administrateurs ne compte plus pour tous, les exclusions sont nommées ; une règle « tous les utilisateurs » restreinte (lieux, plateformes, types de clients, niveau de risque, applications, invités, groupe ou rôle exclu) donne « à améliorer » avec ses réserves. Même correction de fond pour la lecture des propriétaires de groupes et des mots de passe LAPS.
 1.4.3 - « Protection des connexions » : une règle d'accès conditionnel ne compte que si elle IMPOSE la double authentification (contrôle MFA ou force d'authentification) ; cible et comptes exclus affichés ; règles en mode rapport seul signalées (idée de misterPentakill sur r/Sysadmin_Fr).
 1.4.2 - mention de droits en bas du rapport ; numéro de version du pied corrigé.
@@ -40,7 +39,7 @@
     Compte administrateur du tenant (ex. admin@entreprise.fr). Sans ce paramètre, une fenêtre le demande.
 
 .NOTES
-    Pactio · Bilan 365 — v1.4.5 (gratuit)
+    Pactio · Bilan 365 — v1.4.7 (gratuit)
     Prérequis : Windows 10 / 11, PowerShell 5.1. Le module Microsoft.Graph.Authentication est
                 proposé à l'installation pour l'utilisateur s'il manque (question O/N, rien sans accord).
     Droits    : un compte administrateur du tenant ; Microsoft demande d'accepter des droits de
@@ -69,15 +68,17 @@ $Police = New-Object System.Drawing.Font("Segoe UI", 10)
 if ($Orchestre -and -not $Compte) { $Compte = (Get-MgContext).Account }
 if (-not $Compte) {
     $Fd = New-Object System.Windows.Forms.Form
-    $Fd.Text = "Pactio - Bilan 365 (lecture seule)"; $Fd.Size = New-Object System.Drawing.Size(540, 240); $Fd.StartPosition = "CenterScreen"
+    $Fd.Text = "Pactio - Bilan 365 (lecture seule)"; $Fd.Size = New-Object System.Drawing.Size(540, 290); $Fd.StartPosition = "CenterScreen"
     $Fd.Font = $Police; $Fd.FormBorderStyle = "FixedDialog"; $Fd.MaximizeBox = $false; $Fd.TopMost = $true; $Fd.BackColor = [System.Drawing.Color]::White
     $L1 = New-Object System.Windows.Forms.Label; $L1.Text = "Compte administrateur Microsoft 365 (ex : admin@entreprise.fr)"; $L1.Location = "20,20"; $L1.AutoSize = $true
     $T1 = New-Object System.Windows.Forms.TextBox; $T1.Location = "20,50"; $T1.Width = 480
     $L2 = New-Object System.Windows.Forms.Label; $L2.Text = "Lecture seule : ce bilan ne modifie rien dans votre tenant."; $L2.Location = "20,85"; $L2.AutoSize = $true; $L2.ForeColor = [System.Drawing.Color]::DarkGreen
     $L3 = New-Object System.Windows.Forms.Label; $L3.Text = "Microsoft vous demandera d'accepter des droits de lecture."; $L3.Location = "20,108"; $L3.AutoSize = $true; $L3.ForeColor = [System.Drawing.Color]::DimGray
-    $B1 = New-Object System.Windows.Forms.Button; $B1.Text = "Lancer le bilan"; $B1.Location = "270,145"; $B1.Size = "140,32"; $B1.DialogResult = "OK"
-    $B2 = New-Object System.Windows.Forms.Button; $B2.Text = "Annuler"; $B2.Location = "420,145"; $B2.Size = "80,32"; $B2.DialogResult = "Cancel"
-    $Fd.Controls.AddRange(@($L1, $T1, $L2, $L3, $B1, $B2)); $Fd.AcceptButton = $B1; $Fd.CancelButton = $B2
+    $B1 = New-Object System.Windows.Forms.Button; $B1.Text = "Lancer le bilan"; $B1.Location = "270,195"; $B1.Size = "140,32"; $B1.DialogResult = "OK"
+    $B2 = New-Object System.Windows.Forms.Button; $B2.Text = "Annuler"; $B2.Location = "420,195"; $B2.Size = "80,32"; $B2.DialogResult = "Cancel"
+    # 1.4.6 : la phrase à répondre si Microsoft propose de connecter toutes les applications de l'appareil (connexion Windows, WAM)
+    $L4 = New-Object System.Windows.Forms.Label; $L4.Text = "Si Microsoft propose de vous connecter à toutes les applications de cet appareil, répondez « Non, cette application uniquement »."; $L4.Location = "20,135"; $L4.AutoSize = $true; $L4.MaximumSize = New-Object System.Drawing.Size(490, 0); $L4.ForeColor = [System.Drawing.Color]::FromArgb(0, 90, 160)
+    $Fd.Controls.AddRange(@($L1, $T1, $L2, $L3, $L4, $B1, $B2)); $Fd.AcceptButton = $B1; $Fd.CancelButton = $B2
     if ($Fd.ShowDialog() -ne "OK" -or -not $T1.Text.Trim()) { Write-Host "Annulé." -ForegroundColor Red; return }
     $Compte = $T1.Text.Trim()
 }
@@ -97,7 +98,27 @@ $Droits = @("Directory.Read.All", "AuditLog.Read.All", "Policy.Read.All", "Polic
             "Reports.Read.All", "RoleManagement.Read.Directory")
 if (-not $Orchestre) {
 Write-Host "Connexion : choisissez le compte $Compte (la fenêtre Microsoft peut être cachée : Alt+Tab)." -ForegroundColor Cyan
-Connect-MgGraph -TenantId $Domaine -Scopes $Droits -NoWelcome
+# 1.4.6 : connexion annulée, trop longue, ou fenêtre fermée pendant la connexion → message clair, jamais une fenêtre qui disparaît
+# sans rien dire. Une trace est posée avant la connexion et retirée après : encore là au lancement suivant = la fenêtre s'est
+# fermée pendant la connexion (plantage de la connexion Windows, WAM), et on le dit.
+$TraceCnx = Join-Path $env:TEMP 'Pactio_connexion_Bilan-365.txt'
+$PhraseCnx = "La connexion à Microsoft a été annulée ou a pris trop de temps. Relancez et, si Microsoft le propose, répondez « Non, cette application uniquement »."
+if (Test-Path -LiteralPath $TraceCnx) {
+    Write-Host "Le lancement précédent s'est arrêté pendant la connexion à Microsoft (la fenêtre s'est fermée)." -ForegroundColor Yellow
+    Write-Host $PhraseCnx -ForegroundColor Yellow
+    Remove-Item -LiteralPath $TraceCnx -Force -ErrorAction SilentlyContinue
+}
+Write-Host "Si Microsoft propose de vous connecter à toutes les applications de cet appareil, répondez « Non, cette application uniquement »." -ForegroundColor Cyan
+try { Set-Content -LiteralPath $TraceCnx -Value (Get-Date -Format 'dd/MM/yyyy HH:mm:ss') -ErrorAction Stop } catch { }
+try { Connect-MgGraph -TenantId $Domaine -Scopes $Droits -NoWelcome -ErrorAction Stop }
+catch {
+    Remove-Item -LiteralPath $TraceCnx -Force -ErrorAction SilentlyContinue
+    Write-Host $PhraseCnx -ForegroundColor Red
+    Write-Host "Détail : $($_.Exception.Message)" -ForegroundColor DarkGray
+    [void][System.Windows.Forms.MessageBox]::Show($PhraseCnx, "Connexion à Microsoft non faite", "OK", "Warning")
+    return
+}
+Remove-Item -LiteralPath $TraceCnx -Force -ErrorAction SilentlyContinue
 }
 $Ctx = Get-MgContext
 if (-not $Orchestre -and $Ctx.Account -ne $Compte) {
@@ -143,6 +164,19 @@ Write-Host ""
 Write-Host "=== Bilan 365 - $Domaine ===" -ForegroundColor Cyan
 $Org = $null; try { $Org = (Lire "$G1/organization?`$select=displayName").value[0] } catch { }
 $NomOrg = if ($Org) { $Org.displayName } else { $Domaine }
+
+# 1.4.7 : garde-fou, même question que le Pack M365 (01/02/06) : ne jamais faire le bilan du mauvais tenant
+# (ex. le compte « connecté à Windows » proposé par Microsoft, ou le tenant d'un autre client).
+if (-not $Orchestre) {
+    $Rep = [System.Windows.Forms.MessageBox]::Show("Tenant connecté : $NomOrg`r`nCompte : $($Ctx.Account)`r`n`r`nC'est bien le bon tenant ?", "Pactio - Bilan 365 : bon tenant ?", "YesNo", "Question")
+    if ($Rep -ne "Yes") {
+        & { $WarningPreference = "SilentlyContinue"; Disconnect-MgGraph -ErrorAction SilentlyContinue 3>$null | Out-Null }
+        $Stop = "Arrêt : aucun contrôle n'a été lancé, aucun rapport n'est écrit. Session Microsoft fermée : au prochain lancement, Microsoft redemandera le compte (dans « Choisir un compte », prendre « Utiliser un autre compte »)."
+        Write-Host $Stop -ForegroundColor Yellow
+        [void][System.Windows.Forms.MessageBox]::Show($Stop, "Bilan arrêté", "OK", "Information")
+        return
+    }
+}
 
 # Lectures partagées par plusieurs contrôles (une erreur ici est traitée dans chaque contrôle)
 $Skus = $null; try { $Skus = @(Lire-Tout "$G1/subscribedSkus?`$select=skuId,skuPartNumber,prepaidUnits,consumedUnits,capabilityStatus,servicePlans") } catch { $ErrSkus = $_ }
